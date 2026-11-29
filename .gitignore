@@ -1,1 +1,29 @@
+﻿# Visual Studio 설정 및 캐시
 .vs/
+
+# 빌드 결과물
+x64/
+Debug/
+Release/
+**/x64/
+**/Debug/
+**/Release/
+
+# 컴파일 중 생성되는 파일
+*.obj
+*.pdb
+*.ilk
+*.idb
+*.tlog
+*.recipe
+
+# 실행 파일
+*.exe
+
+# 프로그램 데이터 파일
+data/*.dat
+data/*.pkl
+
+# Python 캐시
+__pycache__/
+*.pyc

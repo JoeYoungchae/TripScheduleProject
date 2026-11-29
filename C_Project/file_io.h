@@ -1,1 +1,12 @@
-//ÆÄÀÏ ÀÔÃâ·Â ÇÔ¼ö ¼±¾ğ
+ï»¿#ifndef FILE_IO_H
+#define FILE_IO_H
+
+#include "common.h"
+
+// ì—¬í–‰ ì¼ì • íŒŒì¼ ì €ì¥
+int save_schedules(const char* filename, Schedule schedules[], int count);
+
+// ì—¬í–‰ ì¼ì • íŒŒì¼ ë¶ˆëŸ¬ì˜¤ê¸°
+int load_schedules(const char* filename, Schedule schedules[], int* count);
+
+#endif

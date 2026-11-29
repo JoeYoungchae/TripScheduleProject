@@ -1,58 +1,61 @@
-// °øÅë ±¸Á¶Ã¼ ¹× »ó¼ö¸¦ ÀúÀå
+ï»¿// ê³µí†µ êµ¬ì¡°ì²´ ë° ìƒìˆ˜ë¥¼ ì €ì¥
 //
-// ´Ù¸¥ C ÆÄÀÏ¿¡¼­ ±¸Á¶Ã¼ »ç¿ë ½Ã #include "common.h"¸¦ Æ÷ÇÔÇÏ¿© ¾²¸é µË´Ï´Ù.
+// ë‹¤ë¥¸ C íŒŒì¼ì—ì„œ êµ¬ì¡°ì²´ ì‚¬ìš© ì‹œ #include "common.h"ë¥¼ í¬í•¨í•˜ì—¬ ì“°ë©´ ë©ë‹ˆë‹¤.
 
 #ifndef COMMON_H
 #define COMMON_H
 
-// 1. ¿©Çà Á¤º¸ ±¸Á¶Ã¼
+// 1. ì—¬í–‰ ì •ë³´ êµ¬ì¡°ì²´
 typedef struct {
-    char country[50];       // ±¹°¡
-    char region[50];        // Áö¿ª
-    char start_date[11];    // ¿©Çà ½ÃÀÛ ³¯Â¥
-    char end_date[11];      // ¿©Çà Á¾·á ³¯Â¥
-    int people;             // ¿©Çà ÀÎ¿ø
-    int preference;         // ¿©Çà ÃëÇâ
-    int budget;             // ¿©Çà ¿¹»ê
+    char country[50];       // êµ­ê°€
+    char region[50];        // ì§€ì—­
+    char start_date[11];    // ì—¬í–‰ ì‹œì‘ ë‚ ì§œ
+    char end_date[11];      // ì—¬í–‰ ì¢…ë£Œ ë‚ ì§œ
+    int people;             // ì—¬í–‰ ì¸ì›
+    int preference;         // ì—¬í–‰ ì·¨í–¥
+    int budget;             // ì—¬í–‰ ì˜ˆì‚°
 } TravelInfo;
 
 
-// 2. ¿©Çà ÀÏÁ¤ ±¸Á¶Ã¼
+// 2. ì—¬í–‰ ì¼ì • êµ¬ì¡°ì²´
 typedef struct {
-    int schedule_id;        // ÀÏÁ¤ °íÀ¯ ¹øÈ£
-    char date[11];          // ÀÏÁ¤ ³¯Â¥
-    char time[6];           // ÀÏÁ¤ ½Ã°£
-    char place[100];        // ¹æ¹® Àå¼Ò
-    char activity[200];     // È°µ¿ ³»¿ë
-    int estimated_cost;    // ¿¹»ó ºñ¿ë
+    int schedule_id;        // ì¼ì • ê³ ìœ  ë²ˆí˜¸
+    char date[11];          // ì¼ì • ë‚ ì§œ
+    char time[6];           // ì¼ì • ì‹œê°„
+    char place[100];        // ë°©ë¬¸ ì¥ì†Œ
+    char activity[200];     // í™œë™ ë‚´ìš©
+    int estimated_cost;    // ì˜ˆìƒ ë¹„ìš©
 } Schedule;
 
 
-// 3. ¿©Çà ºñ¿ë ±¸Á¶Ã¼
+// 3. ì—¬í–‰ ë¹„ìš© êµ¬ì¡°ì²´
 typedef struct {
-    int flight_cost;        // Ç×°ø±Ç ºñ¿ë
-    int lodging_cost;       // ¼÷¹Ú ºñ¿ë
-    int food_cost;          // ½Äºñ
-    int transport_cost;     // ±³Åëºñ
-    int other_cost;         // ±âÅ¸ ºñ¿ë
-    int total_cost;         // ÃÑ ¿¹»ó ºñ¿ë
+    int flight_cost;        // í•­ê³µê¶Œ ë¹„ìš©
+    int lodging_cost;       // ìˆ™ë°• ë¹„ìš©
+    int food_cost;          // ì‹ë¹„
+    int transport_cost;     // êµí†µë¹„
+    int other_cost;         // ê¸°íƒ€ ë¹„ìš©
+    int total_cost;         // ì´ ì˜ˆìƒ ë¹„ìš©
 } CostInfo;
 
 
-// 4. ¿©Çà Àå¼Ò Á¤º¸ ±¸Á¶Ã¼
+// 4. ì—¬í–‰ ì¥ì†Œ ì •ë³´ êµ¬ì¡°ì²´
 typedef struct {
-    char place_name[100];  // Àå¼Ò ÀÌ¸§
-    char country[50];      // ±¹°¡
-    char region[50];       // Áö¿ª
-    int category;           // Àå¼Ò À¯Çü
-    int estimated_cost;    // ¿¹»ó ÀÌ¿ë ºñ¿ë
+    char place_name[100];  // ì¥ì†Œ ì´ë¦„
+    char country[50];      // êµ­ê°€
+    char region[50];       // ì§€ì—­
+    int category;           // ì¥ì†Œ ìœ í˜•
+    int estimated_cost;    // ì˜ˆìƒ ì´ìš© ë¹„ìš©
 } PlaceInfo;
 
 
-// ¿©Çà ÃëÇâ »ó¼ö
+// ì—¬í–‰ ì·¨í–¥ ìƒìˆ˜
 #define HEALING 1
 #define TOURISM 2
 #define FOOD 3
 #define SHOPPING 4
+
+// ì¼ì • ìµœëŒ€ ì €ì¥ ê°œìˆ˜
+#define MAX_SCHEDULES 100
 
 #endif
