@@ -14,6 +14,8 @@ import urllib.error
 import subprocess
 import os
 import time
+import ssl
+import certifi
 
 from pathlib import Path
 
@@ -34,6 +36,12 @@ RESPONSE_FILE = DATA_DIR / "response.json"
 
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 
+# C 브리지 실행 파일 경로
+C_BRIDGE_EXE = (
+    r"C:\Users\user\source\repos\TripScheduleProject"
+    r"\TripBridge\x64\Debug\bridge.exe"
+)
+
 
 # --------------------------------------------------
 # OpenStreetMap 설정
@@ -44,7 +52,7 @@ NOMINATIM_URL = (
 )
 
 OVERPASS_URL = (
-    "https://overpass-api.de/api/interpreter"
+    "https://overpass.private.coffee/api/interpreter"
 )
 
 # 애플리케이션 식별 User-Agent
@@ -101,7 +109,7 @@ def save_json(path, data):
 # --------------------------------------------------
 
 def http_get(url):
-
+    
     request = urllib.request.Request(
         url,
         headers={
@@ -111,7 +119,11 @@ def http_get(url):
 
     try:
         with urllib.request.urlopen(
-            request, timeout=30
+            request,
+            timeout=30,
+            context=ssl.create_default_context(
+                cafile=certifi.where()
+            )
         ) as response:
 
             return json.loads(
@@ -125,7 +137,7 @@ def http_get(url):
 
 
 def http_post(url, data):
-
+    
     request = urllib.request.Request(
         url,
         data=data.encode("utf-8"),
@@ -138,7 +150,11 @@ def http_post(url, data):
 
     try:
         with urllib.request.urlopen(
-            request, timeout=90
+            request,
+            timeout=90,
+            context=ssl.create_default_context(
+                cafile=certifi.where()
+            )
         ) as response:
 
             return json.loads(
@@ -655,7 +671,8 @@ def invoke_c_executable(
             text=True,
             encoding="utf-8",
             timeout=60,
-            check=False
+            check=False,
+            cwd=BASE_DIR
         )
 
     except subprocess.TimeoutExpired as error:
@@ -717,6 +734,22 @@ if __name__ == "__main__":
 
         print("\nC 전달용 JSON 생성 완료:")
         print(request_file)
+        
+        # C 프로그램 실행
+        print("\nC 프로그램 실행 중...")
+
+        response = invoke_c_executable(
+            C_BRIDGE_EXE,
+            REQUEST_FILE,
+            RESPONSE_FILE
+        )
+
+        print("\nC 프로그램 실행 결과:")
+        print(json.dumps(
+            response,
+            ensure_ascii=False,
+            indent=4
+        ))
 
     except Exception as error:
 
