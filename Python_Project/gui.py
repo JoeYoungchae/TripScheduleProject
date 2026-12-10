@@ -111,7 +111,7 @@ def create_schedule():
         themes.append("쇼핑")
 
     # 빈칸 확인
-    if country == "" or region == "" or people == "" or budget == "":
+    if (country == "" or region == "" or start_date == "" or end_date == "" or people == "" or budget == ""):
         messagebox.showwarning("입력 오류", "모든 항목을 입력해주세요.")
         return
 
