@@ -548,35 +548,80 @@ def generate_trip(trip, refresh_places=False):
 # C 프로그램 전달용 JSON 생성
 # --------------------------------------------------
 
+
 def convert_to_c_format(result):
     """
     AI 결과를 C 프로그램이 처리하기 쉬운
     일정 배열 형식으로 변환한다.
+
+    장소명이나 주소가 AI 결과에 누락된 경우
+    실제 관광지 데이터베이스에서 가져온다.
     """
 
     schedules = []
-
     schedule_id = 1
+
+    # 실제 관광지 데이터베이스 불러오기
+    places = load_place_database()
+
+    place_map = {
+        str(place["id"]): place
+        for place in places
+    }
 
     for day in result.get("days", []):
 
+        current_date = day.get("date")
+
+        if not current_date:
+            raise BridgeError("일정 날짜가 누락되었습니다.")
+
         for item in day.get("items", []):
+
+            place_id = str(item.get("place_id", ""))
+
+            if not place_id:
+                raise BridgeError("일정에 장소 ID가 없습니다.")
+
+            # 관광지 DB에서 실제 장소 정보 검색
+            place_info = place_map.get(place_id, {})
+
+            # AI 결과의 장소명 우선 사용
+            place_name = (
+                item.get("place_name")
+                or item.get("place")
+                or item.get("name")
+                or place_info.get("name:ko")
+                or place_info.get("name")
+            )
+
+            if not place_name:
+                raise BridgeError(
+                    f"장소명을 찾을 수 없습니다: {place_id}"
+                )
+
+            # 주소도 AI 결과에 없으면 DB에서 가져옴
+            address = (
+                item.get("address")
+                or place_info.get("address:ko")
+                or place_info.get("address", "")
+            )
 
             schedules.append({
 
                 "id": schedule_id,
 
-                "date": day["date"],
+                "date": current_date,
 
-                "time": item["start_time"],
+                "time": item.get("start_time", ""),
 
-                "end_time": item["end_time"],
+                "end_time": item.get("end_time", ""),
 
-                "place_id": item["place_id"],
+                "place_id": place_id,
 
-                "place": item["place_name"],
+                "place": place_name,
 
-                "address": item.get("address", ""),
+                "address": address,
 
                 "activity": item.get("activity", ""),
 
@@ -584,9 +629,17 @@ def convert_to_c_format(result):
                     "estimated_cost", 0
                 ),
 
-                "latitude": item.get("latitude"),
+                "latitude": (
+                    item.get("latitude")
+                    if item.get("latitude") is not None
+                    else place_info.get("latitude")
+                ),
 
-                "longitude": item.get("longitude")
+                "longitude": (
+                    item.get("longitude")
+                    if item.get("longitude") is not None
+                    else place_info.get("longitude")
+                )
 
             })
 
@@ -609,6 +662,7 @@ def convert_to_c_format(result):
             "budget_exceeded"
         ]
     }
+
 
 
 def export_to_c(result):

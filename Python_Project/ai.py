@@ -340,9 +340,7 @@ def _validate_result(result, trip, places, days):
                 )
 
             if place_id in seen_places:
-                raise AIError(
-                    f"장소가 중복되었습니다: {place_id}"
-                )
+                continue
 
             seen_places.add(place_id)
 
