@@ -1,0 +1,112 @@
+{
+    "action": "import_ai_schedule",
+    "trip": {
+        "country": "일본",
+        "region": "도쿄",
+        "start_date": "2026-12-12",
+        "end_date": "2026-12-15",
+        "people": 2,
+        "budget": 500000.0,
+        "preferences": [
+            "관광",
+            "맛집"
+        ],
+        "request": "선택한 여행 테마를 중심으로 여행 일정 생성"
+    },
+    "schedules": [
+        {
+            "id": 1,
+            "date": "2026-12-12",
+            "time": "09:00",
+            "end_time": "10:30",
+            "place_id": "osm_node_4646514992",
+            "place": "東京ラーメンストリート",
+            "address": "",
+            "activity": "東京ラーメンストリート",
+            "estimated_cost": 0.0,
+            "latitude": 35.6803754,
+            "longitude": 139.7678774
+        },
+        {
+            "id": 2,
+            "date": "2026-12-12",
+            "time": "11:00",
+            "end_time": "12:30",
+            "place_id": "osm_node_3409864975",
+            "place": "一石橋迷子しらせ石標",
+            "address": "中央区",
+            "activity": "一石橋迷子しらせ石標",
+            "estimated_cost": 0.0,
+            "latitude": 35.6844194,
+            "longitude": 139.7710919
+        },
+        {
+            "id": 3,
+            "date": "2026-12-13",
+            "time": "09:00",
+            "end_time": "10:30",
+            "place_id": "osm_node_3164340661",
+            "place": "東京ステーションギャラリー",
+            "address": "",
+            "activity": "東京ステーションギャラリー",
+            "estimated_cost": 0.0,
+            "latitude": 35.6824302,
+            "longitude": 139.7664939
+        },
+        {
+            "id": 4,
+            "date": "2026-12-13",
+            "time": "11:00",
+            "end_time": "12:30",
+            "place_id": "osm_node_3666894176",
+            "place": "相田みつを美術館",
+            "address": "千代田区, 1",
+            "activity": "相田みつを美術館",
+            "estimated_cost": 0.0,
+            "latitude": 35.6774598,
+            "longitude": 139.7645151
+        },
+        {
+            "id": 5,
+            "date": "2026-12-14",
+            "time": "09:00",
+            "end_time": "10:30",
+            "place_id": "osm_node_3977436342",
+            "place": "平和の鐘",
+            "address": "",
+            "activity": "平和の鐘",
+            "estimated_cost": 0.0,
+            "latitude": 35.6794502,
+            "longitude": 139.7713049
+        },
+        {
+            "id": 6,
+            "date": "2026-12-14",
+            "time": "11:00",
+            "end_time": "12:30",
+            "place_id": "osm_node_4704383492",
+            "place": "日本橋 さくら通り",
+            "address": "",
+            "activity": "日本橋 さくら通り",
+            "estimated_cost": 0.0,
+            "latitude": 35.6816919,
+            "longitude": 139.7702572
+        },
+        {
+            "id": 7,
+            "date": "2026-12-15",
+            "time": "09:00",
+            "end_time": "10:30",
+            "place_id": "osm_node_1350269516",
+            "place": "日本銀行金融研究所貨幣博物館",
+            "address": "中央区, 1",
+            "activity": "日本銀行金融研究所貨幣博物館",
+            "estimated_cost": 0.0,
+            "latitude": 35.6854395,
+            "longitude": 139.7716029
+        }
+    ],
+    "total_estimated_cost": 0.0,
+    "budget": 500000.0,
+    "budget_exceeded": false
+}

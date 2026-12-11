@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="TripBridge.vcxproj" Id="990bdca8-9cd7-4318-bfcc-85c9f6681ca0" />
+</Solution>
