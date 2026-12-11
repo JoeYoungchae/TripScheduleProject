@@ -27,7 +27,6 @@ MODEL_NAME = os.getenv(
 
 TIMEOUT = 300
 
-
 class AIError(Exception):
     """AI 실행 관련 오류"""
     pass
@@ -194,7 +193,6 @@ def _build_prompt(trip, places, days):
     """AI에게 전달할 여행 조건 및 장소 데이터"""
 
     place_data = []
-
     places = places[:15]
 
     for place in places:
@@ -382,7 +380,9 @@ def _validate_result(result, trip, places, days):
             item["place_name"] = (
                 place.get("name:ko") or place["name"]
             )
-            item["address"] = place.get("address", "")
+            item["address"] = (
+                place.get("address:ko") or place.get("address", "")
+            )
             item["latitude"] = place.get("latitude")
             item["longitude"] = place.get("longitude")
 
