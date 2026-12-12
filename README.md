@@ -62,57 +62,42 @@ AI API를 활용한 여행 일정 생성 기능을 제공하며, 여행 일정�
 
 ## 6. 폴더 및 파일 구성
 
-
-TripScheduleProject/
-│
-├── C_Project/                       # C언어 기반 메인 프로그램
-│   │
-│   ├── main.c                       # 프로그램 시작, 초기화 및 전체 모듈 실행
-│   ├── common.h                     # 공통 구조체, 상수, 데이터 형식 정의
-│   │
-│   ├── gui.c                        # GUI 화면 구성 및 사용자 입력 처리
-│   ├── gui.h                        # GUI 관련 함수 선언
-│   │
-│   ├── travel.c                      # 여행 국가, 지역, 날짜, 인원, 취향 등 여행 정보 관리
-│   ├── travel.h                      # 여행 정보 관리 함수 선언
-│   │
-│   ├── schedule_add.c                # 새로운 여행 일정 추가 기능 구현
-│   ├── schedule_add.h                # 여행 일정 추가 함수 선언
-│   │
-│   ├── schedule_view.c               # 저장된 여행 일정 조회 및 출력 기능 구현
-│   ├── schedule_view.h                # 여행 일정 조회 함수 선언
-│   │
-│   ├── schedule_edit.c                # 기존 여행 일정 수정 기능 구현
-│   ├── schedule_edit.h                # 여행 일정 수정 함수 선언
-│   │
-│   ├── schedule_delete.c              # 기존 여행 일정 삭제 기능 구현
-│   ├── schedule_delete.h              # 여행 일정 삭제 함수 선언
-│   │
-│   ├── schedule_search.c              # 조건 또는 키워드에 따른 여행 일정 검색 기능 구현
-│   ├── schedule_search.h              # 여행 일정 검색 함수 선언
-│   │
-│   ├── cost.c                         # 항공, 숙박, 식비, 교통비 등 여행 예상 비용 계산
-│   ├── cost.h                         # 여행 비용 계산 함수 선언
-│   │
-│   ├── file_io.c                     # 여행 일정 및 여행 정보 파일 저장·불러오기 처리
-│   └── file_io.h                     # 파일 입출력 관련 함수 선언
-│
-├── Python_Project/                    # AI 기능 및 C 프로그램 연동을 위한 Python 코드
-│   │
-│   ├── ai.py                          # AI API 요청, 응답 처리 및 여행 일정 생성
-│   └── ai_bridge.py                   # C 프로그램과 Python AI 기능 간 데이터 전달 및 연동
-│
-├── data/                              # 프로그램에서 사용하는 데이터 파일 저장 폴더
-│   │
-│   ├── schedules.json                  # 사용자 여행 일정 데이터 저장
-│   └── places.json                     # 국가, 지역, 관광지 등 여행 장소 정보 저장
-│
-├── docs/                               # 프로젝트 문서 보관 폴더
-│   ├── requirements.md                  # 프로그램 요구사항 및 기능 명세서
-│   ├── flowchart                      # 프로그램 실행 흐름도
-│   └── project_plan.md                 # 프로젝트 계획 및 역할 분담
-│
-└── README.md                            # 프로젝트 소개, 실행 방법, 개발 환경 및 전체 구성 안내
+TripScheduleProject/ <br>
+│<br>
+├── C_Project/                         # C언어 기반 일정 관리 기능<br>
+│   ├── main.c                         # 프로그램 시작 및 메뉴 실행<br>
+│   ├── common.h                       # 공통 구조체 및 상수 정의<br>
+│   ├── schedule_add.c                 # 여행 일정 추가<br>
+│   ├── schedule_add.h                 # 일정 추가 함수 선언<br>
+│   ├── schedule_view.c                # 저장된 일정 조회<br>
+│   ├── schedule_view.h                # 일정 조회 함수 선언<br>
+│   ├── schedule_search.c              # 일정 검색<br>
+│   ├── schedule_search.h              # 일정 검색 함수 선언<br>
+│   ├── schedule_edit.c                # 기존 일정 수정<br>
+│   ├── schedule_edit.h                # 일정 수정 함수 선언<br>
+│   ├── schedule_delete.c              # 기존 일정 삭제<br>
+│   ├── schedule_delete.h              # 일정 삭제 함수 선언<br>
+│   ├── cost.c                         # 여행 경비 계산<br>
+│   ├── cost.h                         # 경비 계산 함수 선언<br>
+│   ├── file_io.c                      # 일정 파일 저장 및 불러오기<br>
+│   ├── file_io.h                      # 파일 입출력 함수 선언<br>
+│   └── bridge.c                       # Python과 C 프로그램 연동<br>
+│<br>
+├── Python_Project/                    # Python GUI 및 AI 기능<br>
+│   ├── gui.py                         # Tkinter 기반 GUI 및 사용자 입력 처리<br>
+│   ├── ai.py                          # 로컬 AI를 활용한 여행 일정 생성<br>
+│   └── ai_bridge.py                   # Python과 C 프로그램 간 데이터 전달<br>
+│<br>
+├── VS_Project/                        # Visual Studio 프로젝트 및 빌드 설정<br>
+│<br>
+├── data/                              # 프로그램 데이터 저장 폴더<br>
+│   ├── request.json                   # C 프로그램에 전달할 요청 데이터<br>
+│   ├── response.json                  # C 프로그램 처리 결과 데이터<br>
+│   └── travel_schedules.dat           # 여행 일정 저장 파일<br>
+│<br>
+├── .gitignore                         # Git 업로드 제외 파일 설정<br>
+│<br>
+└── README.md                          # 프로젝트 소개 및 실행 방법 안내<br>
 
 
 
