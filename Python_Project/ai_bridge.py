@@ -680,6 +680,65 @@ def export_to_c(result):
 
 
 # --------------------------------------------------
+# 저장된 일정 관리 및 직접 일정 추가
+# --------------------------------------------------
+
+def run_schedule_action(action, **data):
+    """
+    일정 관리 명령을 C 브릿지에 전달하고 결과를 반환한다.
+    """
+
+    request_data = {
+        "action": action,
+        **data
+    }
+
+    save_json(REQUEST_FILE, request_data)
+
+    return invoke_c_executable(
+        C_BRIDGE_EXE,
+        REQUEST_FILE,
+        RESPONSE_FILE
+    )
+
+
+def get_saved_schedules():
+    """저장된 일정 전체 조회"""
+
+    response = run_schedule_action("list_schedules")
+
+    return response.get("schedules", [])
+
+
+def add_manual_schedule(schedule):
+    """사용자가 직접 입력한 일정 추가"""
+
+    return run_schedule_action(
+        "add_schedule",
+        schedule=schedule
+    )
+
+
+def update_saved_schedule(schedule_id, schedule):
+    """기존 일정 수정"""
+
+    return run_schedule_action(
+        "update_schedule",
+        schedule_id=schedule_id,
+        schedule=schedule
+    )
+
+
+def delete_saved_schedule(schedule_id):
+    """기존 일정 삭제"""
+
+    return run_schedule_action(
+        "delete_schedule",
+        schedule_id=schedule_id
+    )
+
+
+# --------------------------------------------------
 # C 실행 파일 호출
 # --------------------------------------------------
 
