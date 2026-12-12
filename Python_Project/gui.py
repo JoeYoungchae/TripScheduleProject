@@ -1,6 +1,15 @@
 import tkinter as tk
 from tkinter import messagebox
 import threading
+from tkinter import ttk
+from datetime import datetime
+
+from ai_bridge import (
+    get_saved_schedules,
+    add_manual_schedule,
+    update_saved_schedule,
+    delete_saved_schedule
+)
 
 from ai_bridge import (
     generate_trip,
@@ -241,6 +250,851 @@ def generate_schedule_thread(trip):
 
 
 # ==================================
+# 직접 일정 추가
+# ==================================
+
+def open_manual_schedule():
+
+    dialog = tk.Toplevel(window)
+    dialog.title("직접 일정 추가")
+    dialog.geometry("400x350")
+    dialog.configure(bg="white")
+    dialog.resizable(False, False)
+
+    entries = {}
+
+    fields = [
+        ("날짜 (YYYY-MM-DD)", "date"),
+        ("시간 (HH:MM)", "time"),
+        ("장소", "place"),
+        ("활동 내용", "activity"),
+        ("예상 경비 (원)", "estimated_cost")
+    ]
+
+    for row, (label_text, key) in enumerate(fields):
+
+        tk.Label(
+            dialog,
+            text=label_text,
+            bg="white",
+            font=("맑은 고딕", 10)
+        ).grid(row=row, column=0, padx=15, pady=10, sticky="w")
+
+        entry = tk.Entry(dialog, width=25)
+        entry.grid(row=row, column=1, padx=10, pady=10)
+
+        entries[key] = entry
+
+    def save_manual():
+
+        date = entries["date"].get().strip()
+        time = entries["time"].get().strip()
+        place = entries["place"].get().strip()
+        activity = entries["activity"].get().strip()
+        cost_text = entries["estimated_cost"].get().strip()
+
+        if not date or not time or not place or not cost_text:
+            messagebox.showwarning(
+                "입력 오류",
+                "날짜, 시간, 장소, 예상 경비를 입력해주세요.",
+                parent=dialog
+            )
+            return
+
+        try:
+            datetime.strptime(date, "%Y-%m-%d")
+            datetime.strptime(time, "%H:%M")
+            estimated_cost = int(cost_text.replace(",", ""))
+
+            if estimated_cost < 0:
+                raise ValueError
+
+        except ValueError:
+            messagebox.showwarning(
+                "입력 오류",
+                "날짜, 시간 또는 예상 경비 형식을 확인해주세요.",
+                parent=dialog
+            )
+            return
+
+        schedule = {
+            "date": date,
+            "time": time,
+            "place": place,
+            "activity": activity,
+            "estimated_cost": estimated_cost
+        }
+
+        try:
+            response = add_manual_schedule(schedule)
+
+            if response.get("success"):
+                messagebox.showinfo(
+                    "저장 완료",
+                    "일정이 저장되었습니다.",
+                    parent=dialog
+                )
+                dialog.destroy()
+            else:
+                messagebox.showerror(
+                    "저장 실패",
+                    response.get("message", "일정 저장에 실패했습니다."),
+                    parent=dialog
+                )
+
+        except Exception as error:
+            messagebox.showerror(
+                "오류",
+                str(error),
+                parent=dialog
+            )
+
+    tk.Button(
+        dialog,
+        text="일정 저장",
+        command=save_manual,
+        bg="#4A90E2",
+        fg="white",
+        font=("맑은 고딕", 10, "bold"),
+        width=15
+    ).grid(row=5, column=0, columnspan=2, pady=15)
+
+
+# ==================================
+# 저장된 일정 확인
+# ==================================
+
+def open_saved_schedules():
+
+    schedule_window = tk.Toplevel(window)
+    schedule_window.title("저장된 여행 일정")
+    schedule_window.geometry("900x450")
+    schedule_window.configure(bg="white")
+
+    tk.Label(
+        schedule_window,
+        text="저장된 여행 일정",
+        font=("맑은 고딕", 16, "bold"),
+        bg="white"
+    ).pack(pady=10)
+
+    table_frame = tk.Frame(schedule_window)
+    table_frame.pack(fill="both", expand=True, padx=10, pady=5)
+
+    columns = (
+        "id",
+        "date",
+        "time",
+        "place",
+        "activity",
+        "estimated_cost"
+    )
+
+    tree = ttk.Treeview(
+        table_frame,
+        columns=columns,
+        show="headings"
+    )
+
+    headings = {
+        "id": "번호",
+        "date": "날짜",
+        "time": "시간",
+        "place": "장소",
+        "activity": "활동",
+        "estimated_cost": "예상 경비"
+    }
+
+    widths = {
+        "id": 50,
+        "date": 100,
+        "time": 70,
+        "place": 160,
+        "activity": 250,
+        "estimated_cost": 100
+    }
+
+    for column in columns:
+        tree.heading(column, text=headings[column])
+        tree.column(column, width=widths[column], anchor="center")
+
+    scrollbar = ttk.Scrollbar(
+        table_frame,
+        orient="vertical",
+        command=tree.yview
+    )
+
+    tree.configure(yscrollcommand=scrollbar.set)
+
+    tree.pack(side="left", fill="both", expand=True)
+    scrollbar.pack(side="right", fill="y")
+
+    def refresh_schedules():
+
+        for item in tree.get_children():
+            tree.delete(item)
+
+        try:
+            schedules = get_saved_schedules()
+
+            for schedule in schedules:
+                tree.insert(
+                    "",
+                    "end",
+                    values=(
+                        schedule.get("id", ""),
+                        schedule.get("date", ""),
+                        schedule.get("time", ""),
+                        schedule.get("place", ""),
+                        schedule.get("activity", ""),
+                        f"{schedule.get('estimated_cost', 0):,}원"
+                    )
+                )
+
+        except Exception as error:
+            messagebox.showerror(
+                "조회 오류",
+                str(error),
+                parent=schedule_window
+            )
+
+    # ==================================
+    # 일정 수정
+    # ==================================
+
+    def edit_selected():
+
+        selected = tree.selection()
+
+        if not selected:
+            messagebox.showwarning(
+                "선택 오류",
+                "수정할 일정을 선택해주세요.",
+                parent=schedule_window
+            )
+            return
+
+        values = tree.item(selected[0], "values")
+
+        schedule_id = int(values[0])
+
+        dialog = tk.Toplevel(schedule_window)
+        dialog.title("일정 수정")
+        dialog.geometry("400x350")
+        dialog.configure(bg="white")
+        dialog.resizable(False, False)
+
+        entries = {}
+
+        fields = [
+            ("날짜 (YYYY-MM-DD)", values[1], "date"),
+            ("시간 (HH:MM)", values[2], "time"),
+            ("장소", values[3], "place"),
+            ("활동 내용", values[4], "activity"),
+            (
+                "예상 경비 (원)",
+                str(values[5]).replace(",", "").replace("원", ""),
+                "estimated_cost"
+            )
+        ]
+
+        for row, (label_text, value, key) in enumerate(fields):
+
+            tk.Label(
+                dialog,
+                text=label_text,
+                bg="white"
+            ).grid(row=row, column=0, padx=15, pady=10)
+
+            entry = tk.Entry(dialog, width=25)
+            entry.insert(0, value)
+            entry.grid(row=row, column=1, padx=10, pady=10)
+
+            entries[key] = entry
+
+        def save_edit():
+
+            date = entries["date"].get().strip()
+            time = entries["time"].get().strip()
+            place = entries["place"].get().strip()
+            activity = entries["activity"].get().strip()
+            cost_text = entries["estimated_cost"].get().strip()
+
+            if not date or not time or not place or not cost_text:
+                messagebox.showwarning(
+                    "입력 오류",
+                    "날짜, 시간, 장소, 예상 경비를 입력해주세요.",
+                    parent=dialog
+                )
+                return
+
+            try:
+                datetime.strptime(date, "%Y-%m-%d")
+                datetime.strptime(time, "%H:%M")
+                estimated_cost = int(cost_text.replace(",", ""))
+
+                if estimated_cost < 0:
+                    raise ValueError
+
+            except ValueError:
+                messagebox.showwarning(
+                    "입력 오류",
+                    "입력 형식을 확인해주세요.",
+                    parent=dialog
+                )
+                return
+
+            schedule = {
+                "date": date,
+                "time": time,
+                "place": place,
+                "activity": activity,
+                "estimated_cost": estimated_cost
+            }
+
+            try:
+                response = update_saved_schedule(
+                    schedule_id,
+                    schedule
+                )
+
+                if response.get("success"):
+                    messagebox.showinfo(
+                        "수정 완료",
+                        "일정이 수정되었습니다.",
+                        parent=dialog
+                    )
+                    dialog.destroy()
+                    refresh_schedules()
+
+                else:
+                    messagebox.showerror(
+                        "수정 실패",
+                        response.get("message", "일정 수정에 실패했습니다."),
+                        parent=dialog
+                    )
+
+            except Exception as error:
+                messagebox.showerror(
+                    "오류",
+                    str(error),
+                    parent=dialog
+                )
+
+        tk.Button(
+            dialog,
+            text="수정 저장",
+            command=save_edit,
+            bg="#4A90E2",
+            fg="white",
+            width=15
+        ).grid(row=5, column=0, columnspan=2, pady=15)
+
+    # ==================================
+    # 일정 삭제
+    # ==================================
+
+    def delete_selected():
+
+        selected = tree.selection()
+
+        if not selected:
+            messagebox.showwarning(
+                "선택 오류",
+                "삭제할 일정을 선택해주세요.",
+                parent=schedule_window
+            )
+            return
+
+        values = tree.item(selected[0], "values")
+        schedule_id = int(values[0])
+
+        confirm = messagebox.askyesno(
+            "일정 삭제",
+            "선택한 일정을 삭제하시겠습니까?",
+            parent=schedule_window
+        )
+
+        if not confirm:
+            return
+
+        try:
+            response = delete_saved_schedule(schedule_id)
+
+            if response.get("success"):
+                messagebox.showinfo(
+                    "삭제 완료",
+                    "일정이 삭제되었습니다.",
+                    parent=schedule_window
+                )
+                refresh_schedules()
+
+            else:
+                messagebox.showerror(
+                    "삭제 실패",
+                    response.get("message", "일정 삭제에 실패했습니다."),
+                    parent=schedule_window
+                )
+
+        except Exception as error:
+            messagebox.showerror(
+                "오류",
+                str(error),
+                parent=schedule_window
+            )
+
+    # 버튼 영역
+
+    button_frame = tk.Frame(schedule_window, bg="white")
+    button_frame.pack(pady=10)
+
+    tk.Button(
+        button_frame,
+        text="새로고침",
+        command=refresh_schedules,
+        width=12
+    ).pack(side="left", padx=5)
+
+    tk.Button(
+        button_frame,
+        text="일정 수정",
+        command=edit_selected,
+        width=12
+    ).pack(side="left", padx=5)
+
+    tk.Button(
+        button_frame,
+        text="일정 삭제",
+        command=delete_selected,
+        width=12
+    ).pack(side="left", padx=5)
+
+    refresh_schedules()
+    
+# ==================================
+# 직접 일정 추가
+# ==================================
+
+def open_manual_schedule():
+
+    dialog = tk.Toplevel(window)
+    dialog.title("직접 일정 추가")
+    dialog.geometry("400x350")
+    dialog.configure(bg="white")
+    dialog.resizable(False, False)
+
+    entries = {}
+
+    fields = [
+        ("날짜 (YYYY-MM-DD)", "date"),
+        ("시간 (HH:MM)", "time"),
+        ("장소", "place"),
+        ("활동 내용", "activity"),
+        ("예상 경비 (원)", "estimated_cost")
+    ]
+
+    for row, (label_text, key) in enumerate(fields):
+
+        tk.Label(
+            dialog,
+            text=label_text,
+            bg="white",
+            font=("맑은 고딕", 10)
+        ).grid(row=row, column=0, padx=15, pady=10, sticky="w")
+
+        entry = tk.Entry(dialog, width=25)
+        entry.grid(row=row, column=1, padx=10, pady=10)
+
+        entries[key] = entry
+
+    def save_manual():
+
+        date = entries["date"].get().strip()
+        time = entries["time"].get().strip()
+        place = entries["place"].get().strip()
+        activity = entries["activity"].get().strip()
+        cost_text = entries["estimated_cost"].get().strip()
+
+        if not date or not time or not place or not cost_text:
+            messagebox.showwarning(
+                "입력 오류",
+                "날짜, 시간, 장소, 예상 경비를 입력해주세요.",
+                parent=dialog
+            )
+            return
+
+        try:
+            datetime.strptime(date, "%Y-%m-%d")
+            datetime.strptime(time, "%H:%M")
+            estimated_cost = int(cost_text.replace(",", ""))
+
+            if estimated_cost < 0:
+                raise ValueError
+
+        except ValueError:
+            messagebox.showwarning(
+                "입력 오류",
+                "날짜, 시간 또는 예상 경비 형식을 확인해주세요.",
+                parent=dialog
+            )
+            return
+
+        schedule = {
+            "date": date,
+            "time": time,
+            "place": place,
+            "activity": activity,
+            "estimated_cost": estimated_cost
+        }
+
+        try:
+            response = add_manual_schedule(schedule)
+
+            if response.get("success"):
+                messagebox.showinfo(
+                    "저장 완료",
+                    "일정이 저장되었습니다.",
+                    parent=dialog
+                )
+                dialog.destroy()
+            else:
+                messagebox.showerror(
+                    "저장 실패",
+                    response.get("message", "일정 저장에 실패했습니다."),
+                    parent=dialog
+                )
+
+        except Exception as error:
+            messagebox.showerror(
+                "오류",
+                str(error),
+                parent=dialog
+            )
+
+    tk.Button(
+        dialog,
+        text="일정 저장",
+        command=save_manual,
+        bg="#4A90E2",
+        fg="white",
+        font=("맑은 고딕", 10, "bold"),
+        width=15
+    ).grid(row=5, column=0, columnspan=2, pady=15)
+
+
+# ==================================
+# 저장된 일정 확인
+# ==================================
+
+def open_saved_schedules():
+
+    schedule_window = tk.Toplevel(window)
+    schedule_window.title("저장된 여행 일정")
+    schedule_window.geometry("900x450")
+    schedule_window.configure(bg="white")
+
+    tk.Label(
+        schedule_window,
+        text="저장된 여행 일정",
+        font=("맑은 고딕", 16, "bold"),
+        bg="white"
+    ).pack(pady=10)
+
+    table_frame = tk.Frame(schedule_window)
+    table_frame.pack(fill="both", expand=True, padx=10, pady=5)
+
+    columns = (
+        "id",
+        "date",
+        "time",
+        "place",
+        "activity",
+        "estimated_cost"
+    )
+
+    tree = ttk.Treeview(
+        table_frame,
+        columns=columns,
+        show="headings"
+    )
+
+    headings = {
+        "id": "번호",
+        "date": "날짜",
+        "time": "시간",
+        "place": "장소",
+        "activity": "활동",
+        "estimated_cost": "예상 경비"
+    }
+
+    widths = {
+        "id": 50,
+        "date": 100,
+        "time": 70,
+        "place": 160,
+        "activity": 250,
+        "estimated_cost": 100
+    }
+
+    for column in columns:
+        tree.heading(column, text=headings[column])
+        tree.column(column, width=widths[column], anchor="center")
+
+    scrollbar = ttk.Scrollbar(
+        table_frame,
+        orient="vertical",
+        command=tree.yview
+    )
+
+    tree.configure(yscrollcommand=scrollbar.set)
+
+    tree.pack(side="left", fill="both", expand=True)
+    scrollbar.pack(side="right", fill="y")
+
+    def refresh_schedules():
+
+        for item in tree.get_children():
+            tree.delete(item)
+
+        try:
+            schedules = get_saved_schedules()
+
+            for schedule in schedules:
+                tree.insert(
+                    "",
+                    "end",
+                    values=(
+                        schedule.get("id", ""),
+                        schedule.get("date", ""),
+                        schedule.get("time", ""),
+                        schedule.get("place", ""),
+                        schedule.get("activity", ""),
+                        f"{schedule.get('estimated_cost', 0):,}원"
+                    )
+                )
+
+        except Exception as error:
+            messagebox.showerror(
+                "조회 오류",
+                str(error),
+                parent=schedule_window
+            )
+
+    # ==================================
+    # 일정 수정
+    # ==================================
+
+    def edit_selected():
+
+        selected = tree.selection()
+
+        if not selected:
+            messagebox.showwarning(
+                "선택 오류",
+                "수정할 일정을 선택해주세요.",
+                parent=schedule_window
+            )
+            return
+
+        values = tree.item(selected[0], "values")
+
+        schedule_id = int(values[0])
+
+        dialog = tk.Toplevel(schedule_window)
+        dialog.title("일정 수정")
+        dialog.geometry("400x350")
+        dialog.configure(bg="white")
+        dialog.resizable(False, False)
+
+        entries = {}
+
+        fields = [
+            ("날짜 (YYYY-MM-DD)", values[1], "date"),
+            ("시간 (HH:MM)", values[2], "time"),
+            ("장소", values[3], "place"),
+            ("활동 내용", values[4], "activity"),
+            (
+                "예상 경비 (원)",
+                str(values[5]).replace(",", "").replace("원", ""),
+                "estimated_cost"
+            )
+        ]
+
+        for row, (label_text, value, key) in enumerate(fields):
+
+            tk.Label(
+                dialog,
+                text=label_text,
+                bg="white"
+            ).grid(row=row, column=0, padx=15, pady=10)
+
+            entry = tk.Entry(dialog, width=25)
+            entry.insert(0, value)
+            entry.grid(row=row, column=1, padx=10, pady=10)
+
+            entries[key] = entry
+
+        def save_edit():
+
+            date = entries["date"].get().strip()
+            time = entries["time"].get().strip()
+            place = entries["place"].get().strip()
+            activity = entries["activity"].get().strip()
+            cost_text = entries["estimated_cost"].get().strip()
+
+            if not date or not time or not place or not cost_text:
+                messagebox.showwarning(
+                    "입력 오류",
+                    "날짜, 시간, 장소, 예상 경비를 입력해주세요.",
+                    parent=dialog
+                )
+                return
+
+            try:
+                datetime.strptime(date, "%Y-%m-%d")
+                datetime.strptime(time, "%H:%M")
+                estimated_cost = int(cost_text.replace(",", ""))
+
+                if estimated_cost < 0:
+                    raise ValueError
+
+            except ValueError:
+                messagebox.showwarning(
+                    "입력 오류",
+                    "입력 형식을 확인해주세요.",
+                    parent=dialog
+                )
+                return
+
+            schedule = {
+                "date": date,
+                "time": time,
+                "place": place,
+                "activity": activity,
+                "estimated_cost": estimated_cost
+            }
+
+            try:
+                response = update_saved_schedule(
+                    schedule_id,
+                    schedule
+                )
+
+                if response.get("success"):
+                    messagebox.showinfo(
+                        "수정 완료",
+                        "일정이 수정되었습니다.",
+                        parent=dialog
+                    )
+                    dialog.destroy()
+                    refresh_schedules()
+
+                else:
+                    messagebox.showerror(
+                        "수정 실패",
+                        response.get("message", "일정 수정에 실패했습니다."),
+                        parent=dialog
+                    )
+
+            except Exception as error:
+                messagebox.showerror(
+                    "오류",
+                    str(error),
+                    parent=dialog
+                )
+
+        tk.Button(
+            dialog,
+            text="수정 저장",
+            command=save_edit,
+            bg="#4A90E2",
+            fg="white",
+            width=15
+        ).grid(row=5, column=0, columnspan=2, pady=15)
+
+    # ==================================
+    # 일정 삭제
+    # ==================================
+
+    def delete_selected():
+
+        selected = tree.selection()
+
+        if not selected:
+            messagebox.showwarning(
+                "선택 오류",
+                "삭제할 일정을 선택해주세요.",
+                parent=schedule_window
+            )
+            return
+
+        values = tree.item(selected[0], "values")
+        schedule_id = int(values[0])
+
+        confirm = messagebox.askyesno(
+            "일정 삭제",
+            "선택한 일정을 삭제하시겠습니까?",
+            parent=schedule_window
+        )
+
+        if not confirm:
+            return
+
+        try:
+            response = delete_saved_schedule(schedule_id)
+
+            if response.get("success"):
+                messagebox.showinfo(
+                    "삭제 완료",
+                    "일정이 삭제되었습니다.",
+                    parent=schedule_window
+                )
+                refresh_schedules()
+
+            else:
+                messagebox.showerror(
+                    "삭제 실패",
+                    response.get("message", "일정 삭제에 실패했습니다."),
+                    parent=schedule_window
+                )
+
+        except Exception as error:
+            messagebox.showerror(
+                "오류",
+                str(error),
+                parent=schedule_window
+            )
+
+    # 버튼 영역
+
+    button_frame = tk.Frame(schedule_window, bg="white")
+    button_frame.pack(pady=10)
+
+    tk.Button(
+        button_frame,
+        text="새로고침",
+        command=refresh_schedules,
+        width=12
+    ).pack(side="left", padx=5)
+
+    tk.Button(
+        button_frame,
+        text="일정 수정",
+        command=edit_selected,
+        width=12
+    ).pack(side="left", padx=5)
+
+    tk.Button(
+        button_frame,
+        text="일정 삭제",
+        command=delete_selected,
+        width=12
+    ).pack(side="left", padx=5)
+
+    refresh_schedules()
+    
+
+# ==================================
 # 일정 생성 버튼 기능
 # ==================================
 
@@ -457,7 +1311,7 @@ def show_error(error):
 
 
 # ==================================
-# 일정 생성 버튼
+# 버튼 영역
 # ==================================
 
 create_button = tk.Button(
@@ -472,6 +1326,26 @@ create_button = tk.Button(
 )
 
 create_button.pack(pady=10)
+
+manual_button = tk.Button(
+    window,
+    text="셀프 일정 추가",
+    font=("맑은 고딕", 10),
+    width=18,
+    command=open_manual_schedule
+)
+
+manual_button.pack(pady=5)
+
+view_button = tk.Button(
+    window,
+    text="일정 확인하기",
+    font=("맑은 고딕", 10),
+    width=18,
+    command=open_saved_schedules
+)
+
+view_button.pack(pady=5)
 
 
 # ==================================
